@@ -1,0 +1,113 @@
+{
+  "trace_source": "合成轨迹 sessions=20 turns=8 seed=2027 interleave=True（160 轮）",
+  "results": [
+    {
+      "capacity_blocks": 128,
+      "strategy": "lru",
+      "hit_rate": 0.311803,
+      "hit_blocks": 2544,
+      "miss_blocks": 5615,
+      "evictions": 5487,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 128,
+      "strategy": "fifo",
+      "hit_rate": 0.311803,
+      "hit_blocks": 2544,
+      "miss_blocks": 5615,
+      "evictions": 5487,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 128,
+      "strategy": "lfu",
+      "hit_rate": 0.311803,
+      "hit_blocks": 2544,
+      "miss_blocks": 5615,
+      "evictions": 5487,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 128,
+      "strategy": "session_aware",
+      "hit_rate": 0.311803,
+      "hit_blocks": 2544,
+      "miss_blocks": 5615,
+      "evictions": 5487,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 256,
+      "strategy": "lru",
+      "hit_rate": 0.311803,
+      "hit_blocks": 2544,
+      "miss_blocks": 5615,
+      "evictions": 5359,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 256,
+      "strategy": "fifo",
+      "hit_rate": 0.311803,
+      "hit_blocks": 2544,
+      "miss_blocks": 5615,
+      "evictions": 5359,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 256,
+      "strategy": "lfu",
+      "hit_rate": 0.311803,
+      "hit_blocks": 2544,
+      "miss_blocks": 5615,
+      "evictions": 5359,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 256,
+      "strategy": "session_aware",
+      "hit_rate": 0.311803,
+      "hit_blocks": 2544,
+      "miss_blocks": 5615,
+      "evictions": 5359,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 512,
+      "strategy": "lru",
+      "hit_rate": 0.391592,
+      "hit_blocks": 3195,
+      "miss_blocks": 4964,
+      "evictions": 4452,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 512,
+      "strategy": "fifo",
+      "hit_rate": 0.512931,
+      "hit_blocks": 4185,
+      "miss_blocks": 3974,
+      "evictions": 3462,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 512,
+      "strategy": "lfu",
+      "hit_rate": 0.628386,
+      "hit_blocks": 5127,
+      "miss_blocks": 3032,
+      "evictions": 2520,
+      "total_blocks": 8159
+    },
+    {
+      "capacity_blocks": 512,
+      "strategy": "session_aware",
+      "hit_rate": 0.391592,
+      "hit_blocks": 3195,
+      "miss_blocks": 4964,
+      "evictions": 4452,
+      "total_blocks": 8159
+    }
+  ]
+}
