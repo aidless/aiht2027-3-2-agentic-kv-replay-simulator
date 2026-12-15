@@ -57,6 +57,28 @@ class TestSyntheticTrace(unittest.TestCase):
             loaded = load_trace(path)
         self.assertEqual(trace, loaded)
 
+    def test_load_trace_rejects_bad_types_and_generator_rejects_bad_counts(self) -> None:
+        # 轨迹文件是外部输入，类型不对要在读入时就报错，不能静默截断或按字符拆块
+        import tempfile
+
+        bad_records = {
+            "numeric block": '{"session_id":"s","turn_index":0,"prompt_blocks":[123]}',
+            "float turn index": '{"session_id":"s","turn_index":1.9,"prompt_blocks":["shared:x"]}',
+            "string blocks": '{"session_id":"s","turn_index":0,"prompt_blocks":"shared:x"}',
+            "empty owner": '{"session_id":"s","turn_index":0,"prompt_blocks":[":x"]}',
+            "empty block name": '{"session_id":"s","turn_index":0,"prompt_blocks":["shared:"]}',
+        }
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            for case_name, line in bad_records.items():
+                with self.subTest(case=case_name):
+                    path = Path(tmp_dir) / "bad.jsonl"
+                    path.write_text(line + "\n", encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        load_trace(path)
+
+        with self.assertRaises(ValueError):
+            generate_synthetic_trace(session_count=-1)
+
 
 class TestSimulatorAccounting(unittest.TestCase):
     """仿真器记账：命中+未命中=总数、容量0全未命中、容量足够时前缀全命中。"""
@@ -99,6 +121,40 @@ class TestSimulatorAccounting(unittest.TestCase):
         with self.assertRaises(ValueError):
             KVCacheSimulator(capacity_blocks=16, strategy="random-choice")
 
+    def test_fifo_evicts_oldest_inserted_even_if_recently_used(self) -> None:
+        # A 最先插入、后来又用过一次：FIFO 仍按插入顺序逐出 A，
+        # LRU 则逐出最久没用的 B，所以最后 A 的命中数应比 FIFO 少 1
+        trace = [
+            make_request("session-A", 0, ["session-A:a"]),
+            make_request("session-B", 0, ["session-B:b"]),
+            make_request("session-C", 0, ["session-C:c"]),
+            make_request("session-A", 1, ["session-A:a"]),
+            make_request("session-D", 0, ["session-D:d"]),
+            make_request("session-A", 2, ["session-A:a"]),
+            make_request("session-B", 1, ["session-B:b"]),
+        ]
+        fifo_result = KVCacheSimulator(capacity_blocks=3, strategy="fifo").run(trace)
+        lru_result = KVCacheSimulator(capacity_blocks=3, strategy="lru").run(trace)
+        self.assertEqual(fifo_result.hit_blocks, 1)
+        self.assertEqual(lru_result.hit_blocks, 2)
+
+    def test_lfu_protects_frequently_used_block_even_if_old(self) -> None:
+        # A 用过 3 次但最久没访问：LFU 保住 A、逐出用得少的 B，
+        # LRU 则先逐出 A，所以 A 最后回来时 LFU 应多命中 1 次
+        trace = [
+            make_request("session-A", 0, ["session-A:a"]),
+            make_request("session-A", 1, ["session-A:a"]),
+            make_request("session-A", 2, ["session-A:a"]),
+            make_request("session-B", 0, ["session-B:b"]),
+            make_request("session-C", 0, ["session-C:c"]),
+            make_request("session-D", 0, ["session-D:d"]),
+            make_request("session-A", 3, ["session-A:a"]),
+        ]
+        lfu_result = KVCacheSimulator(capacity_blocks=3, strategy="lfu").run(trace)
+        lru_result = KVCacheSimulator(capacity_blocks=3, strategy="lru").run(trace)
+        self.assertEqual(lfu_result.hit_blocks, 3)
+        self.assertEqual(lru_result.hit_blocks, 2)
+
 
 class TestSessionAwareStrategy(unittest.TestCase):
     """session_aware 的核心假设：保护当前会话块，在交错会话下不弱于 LRU。"""
@@ -111,33 +167,24 @@ class TestSessionAwareStrategy(unittest.TestCase):
         session_result = KVCacheSimulator(capacity_blocks=128, strategy="session_aware").run(trace)
         self.assertGreaterEqual(session_result.hit_rate, lru_result.hit_rate)
 
-    def test_bursty_revisit_scenario_session_aware_protects_current_session(self) -> None:
-        # 手工场景：A 先跑一轮，B 插进来跑一轮长请求挤占缓存，A 再回来。
-        # A 的长轮次里插入自己的新块时，session_aware 应优先逐出 B 的块，
-        # 保住 A 的前缀，所以 A 回来时命中数不少于 LRU。
+    def test_session_aware_protects_current_session_block_not_in_prompt(self) -> None:
+        # 判别场景：A 有一块缓存不在它当前轮 prompt 里（分支/上下文切换时会出现）。
+        # B 先把缓存占满并刷新访问时间，A 回来插入新块时：
+        # LRU 先逐出最久没用的 A 块，session_aware 则保护当前会话、改逐 B 的块。
+        # A 再回来用那块时，session_aware 应比 LRU 多命中 1 次。
+        # 这条断言带严格大于号，策略退化成 LRU 时本测试会红。
         trace = [
-            make_request("session-A", 0, ["shared:sys-0", "session-A:p-0", "session-A:p-1"]),
-            make_request(
-                "session-B",
-                0,
-                ["shared:sys-0", "session-B:p-0", "session-B:p-1", "session-B:p-2"],
-            ),
-            make_request(
-                "session-A",
-                1,
-                [
-                    "shared:sys-0",
-                    "session-A:p-0",
-                    "session-A:p-1",
-                    "session-A:t1-0",
-                    "session-A:t1-1",
-                    "session-A:t1-2",
-                ],
-            ),
+            make_request("session-A", 0, ["session-A:old"]),
+            make_request("session-B", 0, ["session-B:b1"]),
+            make_request("session-B", 1, ["session-B:b1", "session-B:b2"]),
+            make_request("session-A", 1, ["session-A:new1", "session-A:new2"]),
+            make_request("session-A", 2, ["session-A:old"]),
         ]
-        lru_result = KVCacheSimulator(capacity_blocks=6, strategy="lru").run(trace)
-        session_result = KVCacheSimulator(capacity_blocks=6, strategy="session_aware").run(trace)
-        self.assertGreaterEqual(session_result.hit_rate, lru_result.hit_rate)
+        lru_result = KVCacheSimulator(capacity_blocks=3, strategy="lru").run(trace)
+        session_result = KVCacheSimulator(capacity_blocks=3, strategy="session_aware").run(trace)
+        self.assertEqual(lru_result.hit_blocks, 1)
+        self.assertEqual(session_result.hit_blocks, 2)
+        self.assertGreater(session_result.hit_blocks, lru_result.hit_blocks)
 
 
 if __name__ == "__main__":

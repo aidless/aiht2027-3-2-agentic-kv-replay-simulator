@@ -64,12 +64,19 @@ class BlockMeta:
 
 
 def block_owner(block_id: str) -> str:
-    """从块 id 里取出归属（冒号前缀），没有冒号说明轨迹格式不对，直接抛错。"""
-    if ":" not in block_id:
+    """从块 id 里取出归属（冒号前缀），格式不对直接抛错。
+
+    合法块 id 必须同时有归属和块名，例如 'shared:sys-0' 或 'session-1:xxx'；
+    空归属（':x'）和空块名（'shared:'）都算轨迹格式错误。
+    """
+    if not isinstance(block_id, str) or ":" not in block_id:
         raise ValueError(
             f"块 id 必须带归属前缀，形如 'shared:sys-0' 或 'session-1:xxx'，实际得到: {block_id!r}"
         )
-    return block_id.split(":", 1)[0]
+    owner, block_name = block_id.split(":", 1)
+    if not owner or not block_name:
+        raise ValueError(f"块 id 的归属和块名都不能为空，实际得到: {block_id!r}")
+    return owner
 
 
 def generate_synthetic_trace(
@@ -91,6 +98,21 @@ def generate_synthetic_trace(
     interleave=True 时按轮次轮询各会话（多会话并发的真实形态）；
     False 时一个会话跑完再跑下一个（串行形态），用来对照策略差异。
     """
+    if (
+        session_count < 0
+        or turns_per_session < 0
+        or shared_prefix_blocks < 0
+        or session_prefix_blocks < 0
+        or new_blocks_per_turn < 1
+    ):
+        raise ValueError(
+            "轨迹生成参数不能为负，且每轮新块至少要 1 块，实际得到: "
+            f"session_count={session_count}, turns_per_session={turns_per_session}, "
+            f"shared_prefix_blocks={shared_prefix_blocks}, "
+            f"session_prefix_blocks={session_prefix_blocks}, "
+            f"new_blocks_per_turn={new_blocks_per_turn}"
+        )
+
     rng = random.Random(seed)
 
     per_session_requests: list[list[Request]] = []
@@ -151,19 +173,35 @@ def load_trace(path: Path) -> list[Request]:
             if not line:
                 continue
             record = json.loads(line)
+            if not isinstance(record, dict):
+                raise ValueError(f"第 {line_no} 行必须是 JSON 对象，实际得到: {record!r}")
             required_fields = ["session_id", "turn_index", "prompt_blocks"]
             missing = [name for name in required_fields if name not in record]
             if missing:
                 raise ValueError(f"第 {line_no} 行缺字段 {missing}，需要 {required_fields}")
-            blocks = tuple(record["prompt_blocks"])
-            for block_id in blocks:
-                block_owner(block_id)  # 顺带校验块 id 格式，不合法在这里就抛错
-            trace.append(
-                Request(
-                    session_id=str(record["session_id"]),
-                    turn_index=int(record["turn_index"]),
-                    prompt_blocks=blocks,
+
+            session_id = record["session_id"]
+            turn_index = record["turn_index"]
+            raw_blocks = record["prompt_blocks"]
+            if not isinstance(session_id, str) or not session_id:
+                raise ValueError(
+                    f"第 {line_no} 行 session_id 必须是非空字符串，实际得到: {session_id!r}"
                 )
+            if type(turn_index) is not int:
+                raise ValueError(f"第 {line_no} 行 turn_index 必须是整数，实际得到: {turn_index!r}")
+            if not isinstance(raw_blocks, list):
+                raise ValueError(
+                    f"第 {line_no} 行 prompt_blocks 必须是列表，实际得到: {raw_blocks!r}"
+                )
+
+            blocks = tuple(raw_blocks)
+            for block_id in blocks:
+                try:
+                    block_owner(block_id)  # 顺带校验块 id 格式，不合法在这里就抛错
+                except ValueError as error:
+                    raise ValueError(f"第 {line_no} 行块格式不对: {error}") from error
+            trace.append(
+                Request(session_id=session_id, turn_index=turn_index, prompt_blocks=blocks)
             )
     return trace
 
