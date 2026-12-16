@@ -1,0 +1,53 @@
+{
+  "label": "公开镜像全量文件序流式评测（非赛事正式输入，待 Mentor 确认口径）",
+  "scope_note": "串行文件顺序、无跨轨迹时间交错；逐行流式解析内存恒定；shared 由首请求同现判定；hash_ids=None 按空块请求并计数（语义假设见适配层）。",
+  "source": {
+    "path": "/tmp/opencode/weka_full/traces.jsonl",
+    "file_bytes": 657123440,
+    "sha256": "d9e30ba2120d624cb5818a7b19f0150b1181b18ba2e4fe0c05c64218713eed33",
+    "first_pass_stats": {
+      "parsed_records": 739
+    },
+    "shared_hashes_count": 14188
+  },
+  "capacity_blocks": 8192,
+  "stride": 3,
+  "strategies_run": [
+    "lru",
+    "session_aware"
+  ],
+  "subsample_note": "stride>1 时为确定性抽样子集（每 stride 条取 1 条，序号从 0 起），非全量；全量四策略串行预估数小时，故抽样评测并放大到全文件口径。",
+  "results": [
+    {
+      "strategy": "lru",
+      "capacity_blocks": 8192,
+      "hit_rate": 0.9804805653698339,
+      "hit_blocks": 46547252,
+      "miss_blocks": 926664,
+      "evictions": 653358,
+      "total_blocks": 47473916,
+      "elapsed_s": 546.072,
+      "converted_requests": 21325,
+      "missing_hash_requests": 33,
+      "parsed_records": 739,
+      "bad_lines": 0,
+      "skipped_traces": []
+    },
+    {
+      "strategy": "session_aware",
+      "capacity_blocks": 8192,
+      "hit_rate": 0.9805547956060755,
+      "hit_blocks": 46550776,
+      "miss_blocks": 923140,
+      "evictions": 649834,
+      "total_blocks": 47473916,
+      "elapsed_s": 1116.754,
+      "converted_requests": 21325,
+      "missing_hash_requests": 33,
+      "parsed_records": 739,
+      "bad_lines": 0,
+      "skipped_traces": []
+    }
+  ],
+  "total_elapsed_s": 1674.917
+}

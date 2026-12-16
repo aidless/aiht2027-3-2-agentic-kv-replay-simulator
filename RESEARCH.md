@@ -139,3 +139,12 @@
 - 同口径对照（128 同起点交错假设不变）：serial 两档四策略仍打平（1024 档均 0.5893；8192 档 0.9587–0.9598）；interleaved 1024 档四策略 0.3502–0.3512（session_aware 仅 +0.0008，无实际优势）；interleaved 8192 档 LFU 进一步塌陷至 **0.6868**（逐出 1,394,809 次），其余 fifo 0.9232 / session_aware 0.9328 / lru 0.9350。LFU 在并发交错 + 大容量下锁死热块的病理在更大样本上复现且加剧。
 - 上节「13 条轨迹子集」数字已被本节取代，引用扩样结论时以本节为准（v2 结果文件仍写 `results/weka_scale.json`，由 `python3 scripts/run_weka_scale.py --max-traces 20 --capacities 1024,8192` 复跑；注意 LFU 交错大容量单跑约 23 分钟，总时长量级同）。
 - 仍待办：全量 739 traces 分块流式评测；`hash_ids=None` 的真实语义需向镜像发布方/Mentor 核实（本节为空块假设）；正式输入口径待确认。
+
+## 全文件抽样评测（2026-12-16 目标轮次 4）
+
+- 数据：公开镜像全量 `traces.jsonl` 657,123,440 字节（sha256 `d9e30ba2120d...`，与 HF tree API 声明的文件大小一致），流式逐行解析得 739 条完整轨迹、0 坏行、shared hash 14,188 个。全量文件只放仓外 `/tmp`，不提交进 git。
+- 方法：全量逐行流式（内存恒定），因全量四策略串行预估数小时，采用确定性抽样（`--stride 3`：按文件序每 3 条取 1 条）只跑 `lru` 与 `session_aware` 两策略，容量 8192；抽样非按结果挑选，`run_weka_full.py --stride 1` 可跑全量。
+- 实测：转换 21,325 请求（`hash_ids=None` 缺失 33 个请求，跳过轨迹 0 条，坏行 0）；lru 命中 0.980481（命中 46,547,252 / 47,473,916 块，逐出 653,358 次）；session_aware 命中 0.980555（逐出 649,834 次）。两者差 0.00007，属噪声量级，无实质优势——与此前 20 轨迹串行子集（差 0.0000）一致。
+- 复跑：`python3 scripts/run_weka_full.py --capacity 8192 --stride 3 --strategies lru,session_aware`（本轮实测 lru 546s + session_aware 1117s，总约 28 分钟；结果 `results/weka_full.json`）。重跑前需重新下载全量文件（约 657MB，见 `results/weka_full.json` 的 `source.path`）。
+- 仍待办：全量未做时间交错（交错只在 20 条子集上做）；LFU 塌陷在全文件抽样下是否复现未测（策略子集只取两策略）；公开镜像算不算正式输入待 Mentor。
+- CI 补强：仓内 `tests/fixtures/weka_smoke_trace.jsonl` 提交了公开镜像 `trace_0001` 原样单条（41 请求、344,966 字节），测试在无 /tmp 样本时回落到该 fixture，真样本冒烟在 CI 不再 skip；当前 30 个测试全过（无 skip）。

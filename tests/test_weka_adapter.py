@@ -36,6 +36,7 @@ else:
     SAMPLE_CANDIDATES = [
         Path("/tmp/opencode/weka_head.jsonl"),
         Path(__file__).resolve().parent.parent / "data" / "weka_head.jsonl",
+        Path(__file__).resolve().parent / "fixtures" / "weka_smoke_trace.jsonl",
     ]
 
 
