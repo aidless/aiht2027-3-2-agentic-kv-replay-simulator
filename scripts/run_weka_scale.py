@@ -120,6 +120,9 @@ def main() -> int:
         "skipped_traces": skipped_traces,
         "shared_note": shared_note,
         "converted_requests": len(serial_requests),
+        "requests_with_missing_hash_ids": sum(
+            1 for m in serial_meta if m.get("hash_ids_missing")
+        ),
         "capacities": capacities,
         "results": results,
     }

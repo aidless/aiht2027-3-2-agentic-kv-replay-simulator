@@ -258,6 +258,41 @@ class TestRealHeadSampleSmoke(unittest.TestCase):
         self.assertGreater(result.total_blocks, 0)
 
 
+class TestMissingHashIds(unittest.TestCase):
+    """hash_ids=None 按空块请求处理并在元数据标记，不整轨迹丢弃。"""
+
+    def test_none_hash_ids_becomes_empty_request_with_flag(self):
+        from weka_adapter import convert_weka_trace
+
+        record = {
+            "id": "trace-x",
+            "block_size": 64,
+            "requests": [
+                {"t": 0.0, "type": "n", "hash_ids": [1, 2]},
+                {"t": 1.0, "type": "n", "hash_ids": None},
+                {"t": 2.0, "type": "n", "hash_ids": [2, 3]},
+            ],
+        }
+        requests, meta = convert_weka_trace(record)
+        self.assertEqual(len(requests), 3)
+        self.assertEqual(requests[1].prompt_blocks, ())
+        self.assertEqual(
+            [m["hash_ids_missing"] for m in meta], [False, True, False]
+        )
+        # 轮次计数仍按请求序推进（空块请求占一个 turn_index）
+        self.assertEqual([r.turn_index for r in requests], [0, 1, 2])
+
+    def test_shared_hashes_tolerates_none_first_request(self):
+        from weka_adapter import shared_hashes
+
+        records = [
+            {"id": "a", "requests": [{"hash_ids": None}, {"hash_ids": [9]}]},
+            {"id": "b", "requests": [{"hash_ids": [9]}]},
+        ]
+        # 首请求同现判定：a 的首请求无块，不应崩溃也不应误判 shared
+        self.assertEqual(shared_hashes(records), set())
+
+
 class TestInterleaveByRelativeTime(unittest.TestCase):
     """多轨迹相对时间交错：同 t 稳定、缺 t 排尾、长度不一致拒绝。"""
 

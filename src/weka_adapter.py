@@ -72,7 +72,7 @@ def shared_hashes(records: list[dict]) -> set[int]:
         requests = record.get("requests") or []
         if not traj_id or not requests:
             continue
-        first_hashes = {_coerce_hash(h, f"轨迹 {traj_id} 首请求") for h in requests[0].get("hash_ids", [])}
+        first_hashes = {_coerce_hash(h, f"轨迹 {traj_id} 首请求") for h in (requests[0].get("hash_ids") or [])}
         for h in first_hashes:
             seen_in_traces.setdefault(h, set()).add(str(traj_id))
     return {h for h, traj_ids in seen_in_traces.items() if len(traj_ids) >= 2}
@@ -107,9 +107,16 @@ def convert_weka_trace(
         if not isinstance(req, dict):
             raise ValueError(f"轨迹 {traj_id} 第 {pos} 个请求必须是对象，实际得到: {req!r}")
         raw_hashes = req.get("hash_ids")
-        if not isinstance(raw_hashes, list):
+        # 真实镜像中部分请求 hash_ids=None（前 20 条轨迹里 7 条各含此类请求）。
+        # 语义假设：None 按「该请求无 prompt 块记录」处理为空块请求，并在旁路
+        # 元数据标 hash_ids_missing=True 供审计；非列表非 None 仍按损坏报错。
+        hash_ids_missing = raw_hashes is None
+        if hash_ids_missing:
+            hashes: list[int] = []
+        elif not isinstance(raw_hashes, list):
             raise ValueError(f"轨迹 {traj_id} 第 {pos} 个请求 hash_ids 必须是列表，实际得到: {raw_hashes!r}")
-        hashes = [_coerce_hash(h, f"轨迹 {traj_id} 第 {pos} 个请求") for h in raw_hashes]
+        else:
+            hashes = [_coerce_hash(h, f"轨迹 {traj_id} 第 {pos} 个请求") for h in raw_hashes]
         blocks = tuple(
             f"shared:h{h}" if h in shared else f"{traj_id}:h{h}" for h in hashes
         )
@@ -170,6 +177,7 @@ def convert_weka_trace(
                 "input_tokens": req.get("in"),
                 "output_tokens": req.get("out"),
                 "block_size": record.get("block_size"),
+                "hash_ids_missing": hash_ids_missing,
             }
         )
         last_t_by_session[session_id] = t_s

@@ -32,38 +32,10 @@
     "trace_0019",
     "trace_0020"
   ],
-  "skipped_traces": [
-    {
-      "id": "trace_0003",
-      "reason": "轨迹 trace_0003 第 1 个请求 hash_ids 必须是列表，实际得到: None"
-    },
-    {
-      "id": "trace_0004",
-      "reason": "轨迹 trace_0004 第 182 个请求 hash_ids 必须是列表，实际得到: None"
-    },
-    {
-      "id": "trace_0005",
-      "reason": "轨迹 trace_0005 第 47 个请求 hash_ids 必须是列表，实际得到: None"
-    },
-    {
-      "id": "trace_0010",
-      "reason": "轨迹 trace_0010 第 1 个请求 hash_ids 必须是列表，实际得到: None"
-    },
-    {
-      "id": "trace_0014",
-      "reason": "轨迹 trace_0014 第 36 个请求 hash_ids 必须是列表，实际得到: None"
-    },
-    {
-      "id": "trace_0017",
-      "reason": "轨迹 trace_0017 第 115 个请求 hash_ids 必须是列表，实际得到: None"
-    },
-    {
-      "id": "trace_0020",
-      "reason": "轨迹 trace_0020 第 4 个请求 hash_ids 必须是列表，实际得到: None"
-    }
-  ],
+  "skipped_traces": [],
   "shared_note": "",
-  "converted_requests": 1032,
+  "converted_requests": 2820,
+  "requests_with_missing_hash_ids": 13,
   "capacities": [
     1024,
     8192
@@ -73,177 +45,177 @@
       "order": "serial_file_order",
       "capacity_blocks": 1024,
       "strategy": "lru",
-      "hit_rate": 0.63474802543837,
-      "hit_blocks": 953780,
-      "miss_blocks": 548832,
-      "evictions": 28779,
-      "total_blocks": 1502612,
-      "elapsed_s": 47.447
+      "hit_rate": 0.5893027209897204,
+      "hit_blocks": 2639679,
+      "miss_blocks": 1839647,
+      "evictions": 91197,
+      "total_blocks": 4479326,
+      "elapsed_s": 74.981
     },
     {
       "order": "serial_file_order",
       "capacity_blocks": 1024,
       "strategy": "fifo",
-      "hit_rate": 0.63474802543837,
-      "hit_blocks": 953780,
-      "miss_blocks": 548832,
-      "evictions": 28779,
-      "total_blocks": 1502612,
-      "elapsed_s": 37.362
+      "hit_rate": 0.5893027209897204,
+      "hit_blocks": 2639679,
+      "miss_blocks": 1839647,
+      "evictions": 91197,
+      "total_blocks": 4479326,
+      "elapsed_s": 74.072
     },
     {
       "order": "serial_file_order",
       "capacity_blocks": 1024,
       "strategy": "lfu",
-      "hit_rate": 0.6347473599305742,
-      "hit_blocks": 953779,
-      "miss_blocks": 548833,
-      "evictions": 28780,
-      "total_blocks": 1502612,
-      "elapsed_s": 64.899
+      "hit_rate": 0.589340896375928,
+      "hit_blocks": 2639850,
+      "miss_blocks": 1839476,
+      "evictions": 91026,
+      "total_blocks": 4479326,
+      "elapsed_s": 75.428
     },
     {
       "order": "serial_file_order",
       "capacity_blocks": 1024,
       "strategy": "session_aware",
-      "hit_rate": 0.6347659941488555,
-      "hit_blocks": 953807,
-      "miss_blocks": 548805,
-      "evictions": 28752,
-      "total_blocks": 1502612,
-      "elapsed_s": 40.075
+      "hit_rate": 0.5893098649216423,
+      "hit_blocks": 2639711,
+      "miss_blocks": 1839615,
+      "evictions": 91165,
+      "total_blocks": 4479326,
+      "elapsed_s": 76.546
     },
     {
       "order": "serial_file_order",
       "capacity_blocks": 8192,
       "strategy": "lru",
-      "hit_rate": 0.9648485437358413,
-      "hit_blocks": 1449793,
-      "miss_blocks": 52819,
-      "evictions": 44627,
-      "total_blocks": 1502612,
-      "elapsed_s": 116.386
+      "hit_rate": 0.9598301172988972,
+      "hit_blocks": 4299392,
+      "miss_blocks": 179934,
+      "evictions": 171742,
+      "total_blocks": 4479326,
+      "elapsed_s": 121.149
     },
     {
       "order": "serial_file_order",
       "capacity_blocks": 8192,
       "strategy": "fifo",
-      "hit_rate": 0.9645483997199543,
-      "hit_blocks": 1449342,
-      "miss_blocks": 53270,
-      "evictions": 45078,
-      "total_blocks": 1502612,
-      "elapsed_s": 117.966
+      "hit_rate": 0.9596928198572732,
+      "hit_blocks": 4298777,
+      "miss_blocks": 180549,
+      "evictions": 172357,
+      "total_blocks": 4479326,
+      "elapsed_s": 116.763
     },
     {
       "order": "serial_file_order",
       "capacity_blocks": 8192,
       "strategy": "lfu",
-      "hit_rate": 0.9645390826108137,
-      "hit_blocks": 1449328,
-      "miss_blocks": 53284,
-      "evictions": 45092,
-      "total_blocks": 1502612,
-      "elapsed_s": 158.1
+      "hit_rate": 0.9587480348606018,
+      "hit_blocks": 4294545,
+      "miss_blocks": 184781,
+      "evictions": 176589,
+      "total_blocks": 4479326,
+      "elapsed_s": 176.178
     },
     {
       "order": "serial_file_order",
       "capacity_blocks": 8192,
       "strategy": "session_aware",
-      "hit_rate": 0.9648485437358413,
-      "hit_blocks": 1449793,
-      "miss_blocks": 52819,
-      "evictions": 44627,
-      "total_blocks": 1502612,
-      "elapsed_s": 239.913
+      "hit_rate": 0.9598374844786917,
+      "hit_blocks": 4299425,
+      "miss_blocks": 179901,
+      "evictions": 171709,
+      "total_blocks": 4479326,
+      "elapsed_s": 228.674
     },
     {
       "order": "interleaved_relative_t",
       "capacity_blocks": 1024,
       "strategy": "lru",
-      "hit_rate": 0.4431084005718043,
-      "hit_blocks": 665820,
-      "miss_blocks": 836792,
-      "evictions": 316739,
-      "total_blocks": 1502612,
-      "elapsed_s": 80.841
+      "hit_rate": 0.350365657690465,
+      "hit_blocks": 1569402,
+      "miss_blocks": 2909924,
+      "evictions": 1161474,
+      "total_blocks": 4479326,
+      "elapsed_s": 105.289
     },
     {
       "order": "interleaved_relative_t",
       "capacity_blocks": 1024,
       "strategy": "fifo",
-      "hit_rate": 0.44290608620189376,
-      "hit_blocks": 665516,
-      "miss_blocks": 837096,
-      "evictions": 317043,
-      "total_blocks": 1502612,
-      "elapsed_s": 82.683
+      "hit_rate": 0.3502129561456344,
+      "hit_blocks": 1568718,
+      "miss_blocks": 2910608,
+      "evictions": 1162158,
+      "total_blocks": 4479326,
+      "elapsed_s": 94.386
     },
     {
       "order": "interleaved_relative_t",
       "capacity_blocks": 1024,
       "strategy": "lfu",
-      "hit_rate": 0.4446111171746266,
-      "hit_blocks": 668078,
-      "miss_blocks": 834534,
-      "evictions": 314481,
-      "total_blocks": 1502612,
-      "elapsed_s": 174.934
+      "hit_rate": 0.3510452242145358,
+      "hit_blocks": 1572446,
+      "miss_blocks": 2906880,
+      "evictions": 1158430,
+      "total_blocks": 4479326,
+      "elapsed_s": 109.16
     },
     {
       "order": "interleaved_relative_t",
       "capacity_blocks": 1024,
       "strategy": "session_aware",
-      "hit_rate": 0.44470761580501156,
-      "hit_blocks": 668223,
-      "miss_blocks": 834389,
-      "evictions": 314336,
-      "total_blocks": 1502612,
-      "elapsed_s": 47.452
+      "hit_rate": 0.3511715825104045,
+      "hit_blocks": 1573012,
+      "miss_blocks": 2906314,
+      "evictions": 1157864,
+      "total_blocks": 4479326,
+      "elapsed_s": 123.371
     },
     {
       "order": "interleaved_relative_t",
       "capacity_blocks": 8192,
       "strategy": "lru",
-      "hit_rate": 0.961363279409455,
-      "hit_blocks": 1444556,
-      "miss_blocks": 58056,
-      "evictions": 49864,
-      "total_blocks": 1502612,
-      "elapsed_s": 44.954
+      "hit_rate": 0.9350442454958625,
+      "hit_blocks": 4188368,
+      "miss_blocks": 290958,
+      "evictions": 282766,
+      "total_blocks": 4479326,
+      "elapsed_s": 201.616
     },
     {
       "order": "interleaved_relative_t",
       "capacity_blocks": 8192,
       "strategy": "fifo",
-      "hit_rate": 0.9546908982491821,
-      "hit_blocks": 1434530,
-      "miss_blocks": 68082,
-      "evictions": 59890,
-      "total_blocks": 1502612,
-      "elapsed_s": 46.527
+      "hit_rate": 0.9231612077352709,
+      "hit_blocks": 4135140,
+      "miss_blocks": 344186,
+      "evictions": 335994,
+      "total_blocks": 4479326,
+      "elapsed_s": 232.813
     },
     {
       "order": "interleaved_relative_t",
       "capacity_blocks": 8192,
       "strategy": "lfu",
-      "hit_rate": 0.8657218230654354,
-      "hit_blocks": 1300844,
-      "miss_blocks": 201768,
-      "evictions": 193576,
-      "total_blocks": 1502612,
-      "elapsed_s": 218.438
+      "hit_rate": 0.6867830115512914,
+      "hit_blocks": 3076325,
+      "miss_blocks": 1403001,
+      "evictions": 1394809,
+      "total_blocks": 4479326,
+      "elapsed_s": 1410.441
     },
     {
       "order": "interleaved_relative_t",
       "capacity_blocks": 8192,
       "strategy": "session_aware",
-      "hit_rate": 0.959135824817052,
-      "hit_blocks": 1441209,
-      "miss_blocks": 61403,
-      "evictions": 53211,
-      "total_blocks": 1502612,
-      "elapsed_s": 68.488
+      "hit_rate": 0.9328461469426427,
+      "hit_blocks": 4178522,
+      "miss_blocks": 300804,
+      "evictions": 292612,
+      "total_blocks": 4479326,
+      "elapsed_s": 484.023
     }
   ]
 }
