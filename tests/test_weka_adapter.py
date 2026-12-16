@@ -258,5 +258,47 @@ class TestRealHeadSampleSmoke(unittest.TestCase):
         self.assertGreater(result.total_blocks, 0)
 
 
+class TestInterleaveByRelativeTime(unittest.TestCase):
+    """多轨迹相对时间交错：同 t 稳定、缺 t 排尾、长度不一致拒绝。"""
+
+    def _make(self, t_values):
+        from kv_cache_simulator import Request
+
+        requests = [
+            Request(session_id=f"s{i}", turn_index=0, prompt_blocks=(f"s{i}:b0",))
+            for i in range(len(t_values))
+        ]
+        meta = [{"t_s": t} for t in t_values]
+        return requests, meta
+
+    def test_orders_by_t_and_missing_last(self):
+        from weka_adapter import interleave_by_relative_time
+
+        requests, meta = self._make([5.0, 0.0, None, 3.0])
+        ordered_req, ordered_meta = interleave_by_relative_time(requests, meta)
+        self.assertEqual(
+            [r.session_id for r in ordered_req], ["s1", "s3", "s0", "s2"]
+        )
+        self.assertEqual(
+            [m["t_s"] for m in ordered_meta], [0.0, 3.0, 5.0, None]
+        )
+
+    def test_same_t_keeps_original_order(self):
+        from weka_adapter import interleave_by_relative_time
+
+        requests, meta = self._make([2.0, 2.0, 1.0])
+        ordered_req, _ordered_meta = interleave_by_relative_time(requests, meta)
+        self.assertEqual(
+            [r.session_id for r in ordered_req], ["s2", "s0", "s1"]
+        )
+
+    def test_length_mismatch_raises(self):
+        from weka_adapter import interleave_by_relative_time
+
+        requests, meta = self._make([1.0, 2.0])
+        with self.assertRaises(ValueError):
+            interleave_by_relative_time(requests, meta[:1])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -232,3 +232,33 @@ def write_sidecar_meta(meta_rows: list[dict], path: str | Path) -> Path:
         for row in meta_rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     return out
+
+
+def interleave_by_relative_time(
+    requests: list[Request], meta_rows: list[dict]
+) -> tuple[list[Request], list[dict]]:
+    """多轨迹按 t_s 相对时间交错合并（同起点假设），返回 (Requests, meta) 同序新列表。
+
+    语义与限制（必须写明）：
+    - 每条轨迹的 t_s 是相对本轨迹起点的秒数，跨轨迹并无共同墙钟原点；
+      按 t_s 排序等价于假设所有轨迹同时启动，用来模拟并发会话争抢
+      KV 容量的压力，不是真实时间对齐结果，解读时不得当真实并发轨迹。
+    - t_s 缺失（None 或非数值）的请求排到末尾并保持原始相对顺序。
+    - 同 t_s 时按原始顺序稳定排序，结果确定性可复现。
+    """
+    if len(requests) != len(meta_rows):
+        raise ValueError(
+            f"requests 与 meta_rows 长度必须一致，实际得到 {len(requests)} 与 {len(meta_rows)}"
+        )
+
+    def sort_key(item: tuple[int, tuple[Request, dict]]) -> tuple[bool, float, int]:
+        idx, (_req, meta) = item
+        t_value = meta.get("t_s") if isinstance(meta, dict) else None
+        t_is_number = isinstance(t_value, (int, float)) and not isinstance(t_value, bool)
+        return (not t_is_number, float(t_value) if t_is_number else 0.0, idx)
+
+    paired = sorted(enumerate(zip(requests, meta_rows)), key=sort_key)
+    return (
+        [req for _idx, (req, _meta) in paired],
+        [meta for _idx, (_req, meta) in paired],
+    )

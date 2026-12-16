@@ -1,0 +1,249 @@
+{
+  "label": "Range 头部扩大子集（前 N 条完整轨迹），非全量 739 traces",
+  "scope_note": "interleaved_relative_t 按各轨迹相对 t_s 合并（同起点假设），模拟并发启动压力，不是真实墙钟对齐；serial 为文件顺序拼接。公开镜像能否算赛事正式输入仍待 Mentor 确认。",
+  "sample_stats": {
+    "source_path": "/tmp/opencode/weka_head60.jsonl",
+    "file_bytes": 63000000,
+    "nonempty_lines": 78,
+    "parsed_records": 77,
+    "truncated_lines_discarded": 1,
+    "total_requests": 5920
+  },
+  "used_traces": 20,
+  "used_trace_ids": [
+    "trace_0001",
+    "trace_0002",
+    "trace_0003",
+    "trace_0004",
+    "trace_0005",
+    "trace_0006",
+    "trace_0007",
+    "trace_0008",
+    "trace_0009",
+    "trace_0010",
+    "trace_0011",
+    "trace_0012",
+    "trace_0013",
+    "trace_0014",
+    "trace_0015",
+    "trace_0016",
+    "trace_0017",
+    "trace_0018",
+    "trace_0019",
+    "trace_0020"
+  ],
+  "skipped_traces": [
+    {
+      "id": "trace_0003",
+      "reason": "轨迹 trace_0003 第 1 个请求 hash_ids 必须是列表，实际得到: None"
+    },
+    {
+      "id": "trace_0004",
+      "reason": "轨迹 trace_0004 第 182 个请求 hash_ids 必须是列表，实际得到: None"
+    },
+    {
+      "id": "trace_0005",
+      "reason": "轨迹 trace_0005 第 47 个请求 hash_ids 必须是列表，实际得到: None"
+    },
+    {
+      "id": "trace_0010",
+      "reason": "轨迹 trace_0010 第 1 个请求 hash_ids 必须是列表，实际得到: None"
+    },
+    {
+      "id": "trace_0014",
+      "reason": "轨迹 trace_0014 第 36 个请求 hash_ids 必须是列表，实际得到: None"
+    },
+    {
+      "id": "trace_0017",
+      "reason": "轨迹 trace_0017 第 115 个请求 hash_ids 必须是列表，实际得到: None"
+    },
+    {
+      "id": "trace_0020",
+      "reason": "轨迹 trace_0020 第 4 个请求 hash_ids 必须是列表，实际得到: None"
+    }
+  ],
+  "shared_note": "",
+  "converted_requests": 1032,
+  "capacities": [
+    1024,
+    8192
+  ],
+  "results": [
+    {
+      "order": "serial_file_order",
+      "capacity_blocks": 1024,
+      "strategy": "lru",
+      "hit_rate": 0.63474802543837,
+      "hit_blocks": 953780,
+      "miss_blocks": 548832,
+      "evictions": 28779,
+      "total_blocks": 1502612,
+      "elapsed_s": 47.447
+    },
+    {
+      "order": "serial_file_order",
+      "capacity_blocks": 1024,
+      "strategy": "fifo",
+      "hit_rate": 0.63474802543837,
+      "hit_blocks": 953780,
+      "miss_blocks": 548832,
+      "evictions": 28779,
+      "total_blocks": 1502612,
+      "elapsed_s": 37.362
+    },
+    {
+      "order": "serial_file_order",
+      "capacity_blocks": 1024,
+      "strategy": "lfu",
+      "hit_rate": 0.6347473599305742,
+      "hit_blocks": 953779,
+      "miss_blocks": 548833,
+      "evictions": 28780,
+      "total_blocks": 1502612,
+      "elapsed_s": 64.899
+    },
+    {
+      "order": "serial_file_order",
+      "capacity_blocks": 1024,
+      "strategy": "session_aware",
+      "hit_rate": 0.6347659941488555,
+      "hit_blocks": 953807,
+      "miss_blocks": 548805,
+      "evictions": 28752,
+      "total_blocks": 1502612,
+      "elapsed_s": 40.075
+    },
+    {
+      "order": "serial_file_order",
+      "capacity_blocks": 8192,
+      "strategy": "lru",
+      "hit_rate": 0.9648485437358413,
+      "hit_blocks": 1449793,
+      "miss_blocks": 52819,
+      "evictions": 44627,
+      "total_blocks": 1502612,
+      "elapsed_s": 116.386
+    },
+    {
+      "order": "serial_file_order",
+      "capacity_blocks": 8192,
+      "strategy": "fifo",
+      "hit_rate": 0.9645483997199543,
+      "hit_blocks": 1449342,
+      "miss_blocks": 53270,
+      "evictions": 45078,
+      "total_blocks": 1502612,
+      "elapsed_s": 117.966
+    },
+    {
+      "order": "serial_file_order",
+      "capacity_blocks": 8192,
+      "strategy": "lfu",
+      "hit_rate": 0.9645390826108137,
+      "hit_blocks": 1449328,
+      "miss_blocks": 53284,
+      "evictions": 45092,
+      "total_blocks": 1502612,
+      "elapsed_s": 158.1
+    },
+    {
+      "order": "serial_file_order",
+      "capacity_blocks": 8192,
+      "strategy": "session_aware",
+      "hit_rate": 0.9648485437358413,
+      "hit_blocks": 1449793,
+      "miss_blocks": 52819,
+      "evictions": 44627,
+      "total_blocks": 1502612,
+      "elapsed_s": 239.913
+    },
+    {
+      "order": "interleaved_relative_t",
+      "capacity_blocks": 1024,
+      "strategy": "lru",
+      "hit_rate": 0.4431084005718043,
+      "hit_blocks": 665820,
+      "miss_blocks": 836792,
+      "evictions": 316739,
+      "total_blocks": 1502612,
+      "elapsed_s": 80.841
+    },
+    {
+      "order": "interleaved_relative_t",
+      "capacity_blocks": 1024,
+      "strategy": "fifo",
+      "hit_rate": 0.44290608620189376,
+      "hit_blocks": 665516,
+      "miss_blocks": 837096,
+      "evictions": 317043,
+      "total_blocks": 1502612,
+      "elapsed_s": 82.683
+    },
+    {
+      "order": "interleaved_relative_t",
+      "capacity_blocks": 1024,
+      "strategy": "lfu",
+      "hit_rate": 0.4446111171746266,
+      "hit_blocks": 668078,
+      "miss_blocks": 834534,
+      "evictions": 314481,
+      "total_blocks": 1502612,
+      "elapsed_s": 174.934
+    },
+    {
+      "order": "interleaved_relative_t",
+      "capacity_blocks": 1024,
+      "strategy": "session_aware",
+      "hit_rate": 0.44470761580501156,
+      "hit_blocks": 668223,
+      "miss_blocks": 834389,
+      "evictions": 314336,
+      "total_blocks": 1502612,
+      "elapsed_s": 47.452
+    },
+    {
+      "order": "interleaved_relative_t",
+      "capacity_blocks": 8192,
+      "strategy": "lru",
+      "hit_rate": 0.961363279409455,
+      "hit_blocks": 1444556,
+      "miss_blocks": 58056,
+      "evictions": 49864,
+      "total_blocks": 1502612,
+      "elapsed_s": 44.954
+    },
+    {
+      "order": "interleaved_relative_t",
+      "capacity_blocks": 8192,
+      "strategy": "fifo",
+      "hit_rate": 0.9546908982491821,
+      "hit_blocks": 1434530,
+      "miss_blocks": 68082,
+      "evictions": 59890,
+      "total_blocks": 1502612,
+      "elapsed_s": 46.527
+    },
+    {
+      "order": "interleaved_relative_t",
+      "capacity_blocks": 8192,
+      "strategy": "lfu",
+      "hit_rate": 0.8657218230654354,
+      "hit_blocks": 1300844,
+      "miss_blocks": 201768,
+      "evictions": 193576,
+      "total_blocks": 1502612,
+      "elapsed_s": 218.438
+    },
+    {
+      "order": "interleaved_relative_t",
+      "capacity_blocks": 8192,
+      "strategy": "session_aware",
+      "hit_rate": 0.959135824817052,
+      "hit_blocks": 1441209,
+      "miss_blocks": 61403,
+      "evictions": 53211,
+      "total_blocks": 1502612,
+      "elapsed_s": 68.488
+    }
+  ]
+}
