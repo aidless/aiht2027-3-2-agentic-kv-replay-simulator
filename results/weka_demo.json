@@ -1,0 +1,98 @@
+{
+  "label": "头部子集，非全量 739 traces",
+  "scope_note": "Range 头部样本 (0-4000000 字节) 解析出的完整轨迹子集，不是全量 739 traces；轨迹顺序为文件顺序，未做全量统计。公开镜像能否算赛事正式输入仍待 Mentor 确认。",
+  "sample_meta": {
+    "source_url": "https://huggingface.co/datasets/semianalysisai/cc-traces-weka-042026/resolve/main/traces.jsonl",
+    "tree_api_url": "https://huggingface.co/api/datasets/semianalysisai/cc-traces-weka-042026/tree/main",
+    "byte_range": "0-4000000",
+    "fetched_at": "2026-12-16",
+    "sample_path": "/tmp/opencode/weka_head.jsonl",
+    "sample_file_bytes": 4000001,
+    "nonempty_lines": 3,
+    "parsed_traces": 2,
+    "truncated_lines_discarded": 1,
+    "total_requests_raw": 74,
+    "converted_requests": 74,
+    "note": "Range 头部子集样本，放在仓外 (/tmp)，不提交大 jsonl 进仓；末行截断残片已丢弃并计数，见 truncated_lines_discarded。"
+  },
+  "converted_requests": 74,
+  "total_blocks_dedup_per_turn": 99686,
+  "trace_ids": [
+    "trace_0001",
+    "trace_0002"
+  ],
+  "results": [
+    {
+      "capacity_blocks": 512,
+      "strategy": "lru",
+      "hit_rate": 0.358145,
+      "hit_blocks": 35702,
+      "miss_blocks": 63984,
+      "evictions": 783,
+      "total_blocks": 99686
+    },
+    {
+      "capacity_blocks": 512,
+      "strategy": "fifo",
+      "hit_rate": 0.358145,
+      "hit_blocks": 35702,
+      "miss_blocks": 63984,
+      "evictions": 783,
+      "total_blocks": 99686
+    },
+    {
+      "capacity_blocks": 512,
+      "strategy": "lfu",
+      "hit_rate": 0.358145,
+      "hit_blocks": 35702,
+      "miss_blocks": 63984,
+      "evictions": 783,
+      "total_blocks": 99686
+    },
+    {
+      "capacity_blocks": 512,
+      "strategy": "session_aware",
+      "hit_rate": 0.358145,
+      "hit_blocks": 35702,
+      "miss_blocks": 63984,
+      "evictions": 783,
+      "total_blocks": 99686
+    },
+    {
+      "capacity_blocks": 1024,
+      "strategy": "lru",
+      "hit_rate": 0.626066,
+      "hit_blocks": 62410,
+      "miss_blocks": 37276,
+      "evictions": 1981,
+      "total_blocks": 99686
+    },
+    {
+      "capacity_blocks": 1024,
+      "strategy": "fifo",
+      "hit_rate": 0.626066,
+      "hit_blocks": 62410,
+      "miss_blocks": 37276,
+      "evictions": 1981,
+      "total_blocks": 99686
+    },
+    {
+      "capacity_blocks": 1024,
+      "strategy": "lfu",
+      "hit_rate": 0.626066,
+      "hit_blocks": 62410,
+      "miss_blocks": 37276,
+      "evictions": 1981,
+      "total_blocks": 99686
+    },
+    {
+      "capacity_blocks": 1024,
+      "strategy": "session_aware",
+      "hit_rate": 0.626066,
+      "hit_blocks": 62410,
+      "miss_blocks": 37276,
+      "evictions": 1981,
+      "total_blocks": 99686
+    }
+  ]
+}

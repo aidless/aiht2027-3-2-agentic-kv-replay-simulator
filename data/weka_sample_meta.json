@@ -1,0 +1,14 @@
+{
+  "source_url": "https://huggingface.co/datasets/semianalysisai/cc-traces-weka-042026/resolve/main/traces.jsonl",
+  "tree_api_url": "https://huggingface.co/api/datasets/semianalysisai/cc-traces-weka-042026/tree/main",
+  "byte_range": "0-4000000",
+  "fetched_at": "2026-12-16",
+  "sample_path": "/tmp/opencode/weka_head.jsonl",
+  "sample_file_bytes": 4000001,
+  "nonempty_lines": 3,
+  "parsed_traces": 2,
+  "truncated_lines_discarded": 1,
+  "total_requests_raw": 74,
+  "converted_requests": 74,
+  "note": "Range 头部子集样本，放在仓外 (/tmp)，不提交大 jsonl 进仓；末行截断残片已丢弃并计数，见 truncated_lines_discarded。"
+}

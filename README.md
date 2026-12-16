@@ -8,7 +8,7 @@
 
 ## 当前状态（2026-12-14 立项）
 
-- [x] 离线仿真器原型已跑通：合成轨迹生成、JSONL 回放、四种逐出策略对比，14 个单元测试全过。
+- [x] 离线仿真器原型已跑通：合成轨迹生成、JSONL 回放、四种逐出策略对比，25 个单元测试全过（原 14 个 + Weka 适配层 11 个，2026-12-16）。
 - [x] 合成轨迹基线已实测（下文表格），结果存 `results/benchmark.json`。
 - [ ] 真实 AgentX Weka 轨迹未接入：获取途径待向 Mentor 确认，这是当前最大阻塞，见 `RESEARCH.md`。
 - [ ] 仿真与 SGLang 实测的校准未做：需要 GPU 推理环境跑同一份轨迹。
@@ -18,7 +18,7 @@
 只依赖 Python 标准库（本机验证用 Python 3.14），不需要虚拟环境、不需要 GPU。
 
 ```bash
-# 跑单元测试（预期输出: Ran 14 tests ... OK）
+# 跑单元测试（预期输出: Ran 25 tests ... OK；Weka 头部样本不存在时其中 1 个冒烟测试 skip）
 python3 -m unittest discover -s tests -v
 
 # 跑基准：合成轨迹上对比四种策略，终端打印表格并存 results/benchmark.json，
@@ -41,6 +41,11 @@ python3 scripts/run_benchmark.py --trace data/synthetic_trace.jsonl --capacities
 - 四种逐出策略：`lru`（最久未访问优先逐出）、`fifo`（先入先出）、
   `lfu`（访问次数最少优先逐出）、`session_aware`（优先逐出其他会话的块，保护当前会话和共享块）。
 - 明确的边界：当前请求正在用的块不参与逐出；当前请求比缓存容量还大时，装不下的块不入缓存。
+
+## 公开 Weka 镜像适配层（2026-12-16）
+
+- `src/weka_adapter.py` 把公开镜像 `semianalysisai/cc-traces-weka-042026` 的轨迹记录转成现有 `Request` 列表：`hash_ids` 是轨迹内局部整数，块名加轨迹命名空间（非共享 `<traj_id>:h<hash>`、共享 `shared:h<hash>`，冒号前缀即归属）；归属按「同一 hash 出现在多条轨迹首请求则 shared、否则归轨迹」判定；`type=subagent` 生成独立 branch 会话（`<traj_id>::sa:<key>`）；`t` 统一为绝对时间（相对轨迹起点）。`t_s/gap_s/wait_kind/branch_id` 等扩展字段写旁路 JSONL，不改 `Request` 三字段。
+- `scripts/run_weka_demo.py` 读 Range 只取的头部样本（默认 `/tmp/opencode/weka_head.jsonl`，样本不进仓；来源与字节范围记 `data/weka_sample_meta.json`），跑四策略后存 `results/weka_demo.json`。这是头部子集，非全量 739 traces；公开镜像能否算正式输入仍待 Mentor 确认，实测见 `RESEARCH.md` 末节。
 
 ## 合成轨迹基线结果（实测，2026-12-14）
 
@@ -68,7 +73,7 @@ python3 scripts/run_benchmark.py --trace data/synthetic_trace.jsonl --capacities
 
 完成定义是能跑的命令加数字，不是文档写了就算数：
 
-- [x] `python3 -m unittest discover -s tests -v` 输出 `OK`（14 个测试）。
+- [x] `python3 -m unittest discover -s tests -v` 输出 `OK`（25 个测试，2026-12-16 实测）。
 - [x] `python3 scripts/run_benchmark.py` 输出对比表且 `results/benchmark.json` 生成。
 - [ ] 真实轨迹回放：拿到 AgentX Weka 轨迹后用同一命令 `--trace <文件>` 跑通并存档结果。
 - [ ] 仿真与实测校准：同一轨迹在 SGLang 上跑，命中率/TTFT 与仿真对比，差异写进结论。
@@ -77,10 +82,14 @@ python3 scripts/run_benchmark.py --trace data/synthetic_trace.jsonl --capacities
 
 ```
 src/kv_cache_simulator.py   仿真器本体：轨迹生成、存读、四种逐出策略
+src/weka_adapter.py         公开 Weka 镜像适配层：轨迹记录 -> Request + 旁路元数据
 scripts/run_benchmark.py    基准入口：生成或回放轨迹，跑对比表并存结果
+scripts/run_weka_demo.py    Weka 头部子集 demo：转换后跑四策略并存结果
 tests/                      单元测试（标准库 unittest）
 data/synthetic_trace.jsonl  合成轨迹样本（生成器输出，可直接回放）
+data/weka_sample_meta.json  Weka 头部样本来源元数据（URL/字节范围/解析条数）
 results/benchmark.json      基准实测数字
+results/weka_demo.json      Weka 头部子集 demo 实测数字（头部子集，非全量 739 traces）
 RESEARCH.md                 研究问题、数据与算力需求、里程碑、风险
 ```
 
